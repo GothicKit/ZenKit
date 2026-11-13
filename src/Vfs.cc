@@ -573,7 +573,10 @@ namespace zenkit {
 				    auto time = host_file_time(path);
 
 				    if (ref.is_directory()) {
-					    VfsNode* newP = parent->create(VfsNode::directory(path.filename().string(), time));
+					    VfsNode* newP = parent->child(path.filename().string());
+					    if (newP == nullptr || newP->type() != VfsNodeType::DIRECTORY) {
+						    newP = parent->create(VfsNode::directory(path.filename().string(), time));
+					    }
 					    load_directory(newP, path);
 				    } else if (ref.file_size() > 0) {
 #ifdef _ZK_WITH_MMAP
