@@ -106,9 +106,10 @@ namespace zenkit {
 			this->physics_enabled = static_cast<bool>((bit1 & 0b000000001000000u) >> 6u);
 
 			if (version == GameVersion::GOTHIC_2) {
-				this->anim_mode = static_cast<AnimationType>(bit1 & 0b000000110000000u >> 7u);
-				this->bias = static_cast<std::int32_t>((bit1 & 0b011111000000000u) >> 9u);
-				this->ambient = static_cast<bool>((bit1 & 0b100000000000000u) >> 14u);
+				// Bit 7 is unused (Gothic leaves uninitialized memory there).
+				this->anim_mode = static_cast<AnimationType>((bit1 & 0b0000001100000000u) >> 8u);
+				this->bias = static_cast<std::int32_t>((bit1 & 0b0111110000000000u) >> 10u);
+				this->ambient = static_cast<bool>((bit1 & 0b1000000000000000u) >> 15u);
 
 				this->anim_strength = bin->read_float();
 				this->far_clip_scale = bin->read_float();
@@ -239,9 +240,10 @@ namespace zenkit {
 			}
 
 			if (version == GameVersion::GOTHIC_2) {
-				bit1 |= (static_cast<uint8_t>(this->anim_mode) & 2) << 7u;
-				bit1 |= (static_cast<uint8_t>(this->bias) & 0b11111) << 13u;
-				bit1 |= this->ambient << 14u;
+				// Bit 7 is unused and written as 0.
+				bit1 |= (static_cast<uint8_t>(this->anim_mode) & 0b11) << 8u;
+				bit1 |= (static_cast<uint8_t>(this->bias) & 0b11111) << 10u;
+				bit1 |= this->ambient << 15u;
 
 				pw->write_ushort(bit1);
 				pw->write_float(this->anim_strength);
