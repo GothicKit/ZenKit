@@ -157,6 +157,9 @@ TEST_SUITE("vobs") {
 		zenkit::VAnimate vob {};
 		vob.load(*ar, zenkit::GameVersion::GOTHIC_2);
 
+		CHECK_EQ(vob.anim_mode, zenkit::AnimationType::NONE);
+		CHECK_EQ(vob.bias, 0);
+		CHECK_FALSE(vob.ambient);
 		CHECK(vob.start_on);
 
 		CHECK(ar->read_object_end());
@@ -222,6 +225,9 @@ TEST_SUITE("vobs") {
 		zenkit::VTrigger vob {};
 		vob.load(*ar, zenkit::GameVersion::GOTHIC_2);
 
+		CHECK_EQ(vob.anim_mode, zenkit::AnimationType::NONE);
+		CHECK_EQ(vob.bias, 1);
+		CHECK_FALSE(vob.ambient);
 		CHECK_EQ(vob.target, "");
 		CHECK_EQ(vob.flags, 3);
 		CHECK_EQ(vob.filter_flags, 0);
@@ -538,6 +544,9 @@ TEST_SUITE("vobs") {
 		zenkit::VMover vob {};
 		vob.load(*ar, zenkit::GameVersion::GOTHIC_2);
 
+		CHECK_EQ(vob.anim_mode, zenkit::AnimationType::NONE);
+		CHECK_EQ(vob.bias, 0);
+		CHECK_FALSE(vob.ambient);
 		CHECK_EQ(vob.behavior, zenkit::MoverBehavior::TOGGLE);
 		CHECK_EQ(vob.touch_blocker_damage, 0.0f);
 		CHECK_EQ(vob.stay_open_time_sec, 2.0f);
