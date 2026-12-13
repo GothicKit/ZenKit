@@ -657,4 +657,33 @@ TEST_SUITE("vobs") {
 	TEST_CASE("oCNpc(GOTHIC2)") {
 		// TODO: Stub
 	}
+
+	TEST_CASE("oCNpc(GOTHIC2,EMPTY_ITEMS)") {
+		// Original save games can contain empty item objects ([item1 % 0 0]).
+		zenkit::VNpc npc {};
+		npc.items.push_back(std::make_shared<zenkit::VItem>());
+		npc.items.push_back(nullptr);
+		npc.items.push_back(std::make_shared<zenkit::VItem>());
+		npc.items[0]->instance = "ITFO_APPLE";
+		npc.items[2]->instance = "ITMW_1H_BAU_AXE";
+		npc.items[2]->s_flags = 0x200;
+
+		std::vector<std::byte> data {};
+		auto out = zenkit::Write::to(&data);
+		auto out_ar = zenkit::WriteArchive::to_save(out.get(), zenkit::ArchiveFormat::BINARY);
+		out_ar->write_object("%", &npc, zenkit::GameVersion::GOTHIC_2);
+		out_ar->write_header();
+
+		auto in = zenkit::Read::from(&data);
+		auto ar = zenkit::ReadArchive::from(in.get());
+		auto vob = ar->read_object<zenkit::VNpc>(zenkit::GameVersion::GOTHIC_2);
+
+		REQUIRE_NE(vob, nullptr);
+		REQUIRE_EQ(vob->items.size(), 3);
+		REQUIRE_NE(vob->items[0], nullptr);
+		CHECK_EQ(vob->items[0]->instance, "ITFO_APPLE");
+		CHECK_EQ(vob->items[1], nullptr);
+		REQUIRE_NE(vob->items[2], nullptr);
+		CHECK_EQ(vob->items[2]->instance, "ITMW_1H_BAU_AXE");
+	}
 }
