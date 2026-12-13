@@ -67,4 +67,4 @@ jobs:
         run: 'cmake --build build --config Release -j 2'
       - name: 'Test'
         working-directory: 'build/'
-        run: ctest -C Release --output-on-failure -E 'Material.dump'
+        run: ctest -C Release --output-on-failure
