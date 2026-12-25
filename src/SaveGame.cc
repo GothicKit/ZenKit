@@ -232,8 +232,8 @@ namespace zenkit {
 				w.write_int("symValue" + iStr, sym.values[0]);
 			} else {
 				w.write_int("symName" + iStr + "cnt", sym.values.size());
-				for (auto v : sym.values) {
-					w.write_int("symValue" + iStr + "_0", v);
+				for (auto j = 0u; j < sym.values.size(); ++j) {
+					w.write_int("symValue" + iStr + "_" + std::to_string(j), sym.values[j]);
 				}
 			}
 		}

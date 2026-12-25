@@ -114,6 +114,21 @@ TEST_SUITE("SaveGame") {
 		CHECK_FALSE(carpet->ambient);
 	}
 
+	TEST_CASE("SaveGame.save(GOTHIC2)") {
+		zenkit::SaveGame save {zenkit::GameVersion::GOTHIC_2};
+		save.load("./samples/G2/Save");
+		REQUIRE_GT(save.state.symbols[0].values.size(), 1);
+
+		std::vector<std::byte> data;
+		auto w = zenkit::Write::to(&data);
+		auto ar = zenkit::WriteArchive::to(w.get(), zenkit::ArchiveFormat::ASCII);
+		save.state.save(*ar, zenkit::GameVersion::GOTHIC_2);
+
+		std::string text {reinterpret_cast<char const*>(data.data()), data.size()};
+		CHECK_NE(text.find("symValue0_0"), std::string::npos);
+		CHECK_NE(text.find("symValue0_1"), std::string::npos);
+	}
+
 	TEST_CASE("SaveGame.load(GOTHIC2,BINARY)") {
 		zenkit::SaveGame save {zenkit::GameVersion::GOTHIC_2};
 		save.load("./samples/G2/SaveFast");
