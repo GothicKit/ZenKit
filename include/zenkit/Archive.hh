@@ -220,6 +220,10 @@ namespace zenkit {
 		/// \return The matrix.
 		virtual Mat3 read_mat3x3() = 0;
 
+		/// \brief Reads a raw entry from the reader.
+		/// \param size The number of bytes to read. ASCII and binsafe archives return all bytes of the entry; with a
+		///             size of `0` they do so without warning. Binary archives read exactly \p size bytes.
+		/// \return A reader over the bytes.
 		virtual std::unique_ptr<Read> read_raw(std::size_t size) = 0;
 
 		/// \brief Skips the next object in the reader and all it's children

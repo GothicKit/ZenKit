@@ -209,7 +209,7 @@ namespace zenkit {
 			throw ParserError {"ReadArchive.Binsafe", "not enough raw bytes to read!"};
 		}
 
-		if (length > size) {
+		if (size != 0 && length > size) {
 			ZKLOGW("ReadArchive.Binsafe", "Reading %zu bytes although %d are actually available", size, length);
 		}
 
