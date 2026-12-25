@@ -107,6 +107,7 @@ namespace zenkit {
 
 		void load(ReadArchive& r, GameVersion version) override;
 		void save(WriteArchive& w, GameVersion version) const override;
+		[[nodiscard]] ZKAPI uint16_t get_version_identifier(GameVersion game) const override;
 	};
 
 	struct SaveState {

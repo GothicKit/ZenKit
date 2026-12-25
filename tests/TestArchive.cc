@@ -3,6 +3,7 @@
 #include <zenkit/Archive.hh>
 #include <zenkit/CutsceneLibrary.hh>
 #include <zenkit/Error.hh>
+#include <zenkit/SaveGame.hh>
 #include <zenkit/Stream.hh>
 #include <zenkit/World.hh>
 #include <zenkit/vobs/Camera.hh>
@@ -156,5 +157,6 @@ TEST_SUITE("Object") {
 		check_class_version<zenkit::SkyController>(52417, 52417);
 		check_class_version<zenkit::CutsceneContext>(3073, 3073);
 		check_class_version<zenkit::CutsceneProps>(17408, 17408);
+		check_class_version<zenkit::CutsceneManager>(36865, 36865);
 	}
 }
