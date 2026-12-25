@@ -97,6 +97,10 @@ namespace zenkit {
 		w.write_bool("pfxStartOn", this->initially_running);
 	}
 
+	uint16_t VParticleEffectController::get_version_identifier(GameVersion game) const {
+		return game == GameVersion::GOTHIC_1 ? 12289 : 20483;
+	}
+
 	void VMessageFilter::parse(VMessageFilter& obj, ReadArchive& r, GameVersion version) {
 		obj.load(r, version);
 	}
@@ -249,8 +253,8 @@ namespace zenkit {
 		w.write_vec3("amplitudeCM", this->amplitude);
 	}
 
-	uint16_t VEarthquake::get_version_identifier(GameVersion) const {
-		return 52224;
+	uint16_t VEarthquake::get_version_identifier(GameVersion game) const {
+		return game == GameVersion::GOTHIC_1 ? 52224 : 20483;
 	}
 
 	void VNpc::Talent::load(ReadArchive& r, GameVersion) {
@@ -263,6 +267,10 @@ namespace zenkit {
 		w.write_int("talent", this->talent);
 		w.write_int("value", this->value);
 		w.write_int("skill", this->skill);
+	}
+
+	uint16_t VNpc::Talent::get_version_identifier(GameVersion game) const {
+		return game == GameVersion::GOTHIC_1 ? 0 : 64513;
 	}
 
 	void VNpc::parse(VNpc& obj, ReadArchive& r, GameVersion version) {
@@ -594,8 +602,8 @@ namespace zenkit {
 		}
 	}
 
-	uint16_t VNpc::get_version_identifier(GameVersion) const {
-		return 52224;
+	uint16_t VNpc::get_version_identifier(GameVersion game) const {
+		return game == GameVersion::GOTHIC_1 ? 52224 : 29697;
 	}
 
 	void VScreenEffect::load(ReadArchive& r, GameVersion version) {

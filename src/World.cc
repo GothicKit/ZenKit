@@ -270,6 +270,10 @@ namespace zenkit {
 		}
 	}
 
+	uint16_t CutscenePlayer::get_version_identifier(GameVersion) const {
+		return 36865;
+	}
+
 	void SkyController::load(ReadArchive& r, GameVersion version) {
 		master_time = r.read_float();    // masterTime
 		rain_weight = r.read_float();    // rainWeight
@@ -302,5 +306,9 @@ namespace zenkit {
 			w.write_bool("", is_raining);       // isRaining
 			w.write_int("", rain_ctr);          // rainCtr
 		}
+	}
+
+	uint16_t SkyController::get_version_identifier(GameVersion) const {
+		return 52417;
 	}
 } // namespace zenkit

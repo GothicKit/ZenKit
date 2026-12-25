@@ -1,8 +1,14 @@
 // Copyright © 2021-2024 GothicKit Contributors.
 // SPDX-License-Identifier: MIT
 #include <zenkit/Archive.hh>
+#include <zenkit/CutsceneLibrary.hh>
 #include <zenkit/Error.hh>
 #include <zenkit/Stream.hh>
+#include <zenkit/World.hh>
+#include <zenkit/vobs/Camera.hh>
+#include <zenkit/vobs/Misc.hh>
+#include <zenkit/vobs/Trigger.hh>
+#include <zenkit/vobs/VirtualObject.hh>
 
 #include <doctest/doctest.h>
 
@@ -121,5 +127,34 @@ TEST_SUITE("ReadArchive") {
 
 	TEST_CASE("ReadArchive.open(BIN_SAFE)" * doctest::skip()) {
 		// FIXME: Stub
+	}
+}
+
+TEST_SUITE("Object") {
+	template <typename T>
+	static void check_class_version(uint16_t g1, uint16_t g2) {
+		T obj {};
+		CHECK_EQ(obj.get_version_identifier(zenkit::GameVersion::GOTHIC_1), g1);
+		CHECK_EQ(obj.get_version_identifier(zenkit::GameVersion::GOTHIC_2), g2);
+	}
+
+	TEST_CASE("Object.get_version_identifier") {
+		// Measured from original Gothic 1 and Gothic 2 save games.
+		check_class_version<zenkit::VNpc>(52224, 29697);
+		check_class_version<zenkit::VNpc::Talent>(0, 64513);
+		check_class_version<zenkit::AiHuman>(0, 36865);
+		check_class_version<zenkit::CutscenePlayer>(36865, 36865);
+		check_class_version<zenkit::VCutsceneCamera>(30720, 12289);
+		check_class_version<zenkit::VCameraTrajectoryFrame>(34560, 9218);
+		check_class_version<zenkit::VEarthquake>(52224, 20483);
+		check_class_version<zenkit::VParticleEffectController>(12289, 20483);
+		check_class_version<zenkit::VTriggerList>(59776, 45570);
+		check_class_version<zenkit::VTriggerUntouch>(193, 33026);
+		check_class_version<zenkit::VTriggerWorldStart>(52224, 20483);
+		check_class_version<zenkit::VisualDecal>(0, 53505);
+		check_class_version<zenkit::VisualMultiResolutionMesh>(0, 53505);
+		check_class_version<zenkit::SkyController>(52417, 52417);
+		check_class_version<zenkit::CutsceneContext>(3073, 3073);
+		check_class_version<zenkit::CutsceneProps>(17408, 17408);
 	}
 }

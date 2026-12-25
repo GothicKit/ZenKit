@@ -58,6 +58,14 @@ namespace zenkit {
 		}
 	}
 
+	uint16_t VisualDecal::get_version_identifier(GameVersion game) const {
+		return game == GameVersion::GOTHIC_1 ? 0 : 53505;
+	}
+
+	uint16_t VisualMultiResolutionMesh::get_version_identifier(GameVersion game) const {
+		return game == GameVersion::GOTHIC_1 ? 0 : 53505;
+	}
+
 	void VirtualObject::parse(VirtualObject& obj, ReadArchive& in, GameVersion version) {
 		obj.load(in, version);
 	}
@@ -389,6 +397,10 @@ namespace zenkit {
 		w.write_int("wmodeSelect", this->wmode_select);
 		w.write_bool("changeWeapon", this->change_weapon);
 		w.write_int("actionMode", this->action_mode);
+	}
+
+	uint16_t AiHuman::get_version_identifier(GameVersion game) const {
+		return game == GameVersion::GOTHIC_1 ? 0 : 36865;
 	}
 
 	void AiMove::load(ReadArchive& r, GameVersion version) {

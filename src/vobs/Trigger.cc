@@ -233,7 +233,7 @@ namespace zenkit {
 	}
 
 	uint16_t VTriggerList::get_version_identifier(GameVersion game) const {
-		return game == GameVersion::GOTHIC_1 ? 59776 : 5505;
+		return game == GameVersion::GOTHIC_1 ? 59776 : 45570;
 	}
 
 	void VTriggerScript::parse(VTriggerScript& obj, ReadArchive& r, GameVersion version) {
@@ -300,8 +300,8 @@ namespace zenkit {
 		}
 	}
 
-	uint16_t VTriggerWorldStart::get_version_identifier(GameVersion) const {
-		return 52224;
+	uint16_t VTriggerWorldStart::get_version_identifier(GameVersion game) const {
+		return game == GameVersion::GOTHIC_1 ? 52224 : 20483;
 	}
 
 	void VTriggerUntouch::parse(VTriggerUntouch& obj, ReadArchive& r, GameVersion version) {
@@ -318,7 +318,7 @@ namespace zenkit {
 		w.write_string("triggerTarget", this->target);
 	}
 
-	uint16_t VTriggerUntouch::get_version_identifier(GameVersion) const {
-		return 193;
+	uint16_t VTriggerUntouch::get_version_identifier(GameVersion game) const {
+		return game == GameVersion::GOTHIC_1 ? 193 : 33026;
 	}
 } // namespace zenkit
