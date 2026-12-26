@@ -13,6 +13,8 @@
 
 #include <doctest/doctest.h>
 
+#include <regex>
+
 TEST_SUITE("ReadArchive") {
 	TEST_CASE("ReadArchive.from(ASCII)") {
 		zenkit::Logger::set_default(zenkit::LogLevel::DEBUG);
@@ -128,6 +130,37 @@ TEST_SUITE("ReadArchive") {
 
 	TEST_CASE("ReadArchive.open(BIN_SAFE)" * doctest::skip()) {
 		// FIXME: Stub
+	}
+}
+
+TEST_SUITE("WriteArchive") {
+	static void check_header_date(zenkit::ArchiveFormat format) {
+		std::vector<std::byte> data;
+		{
+			auto w = zenkit::Write::to(&data);
+			auto ar = zenkit::WriteArchive::to(w.get(), format);
+			ar->write_header();
+		}
+
+		auto r = zenkit::Read::from(&data);
+		auto ar = zenkit::ReadArchive::from(r.get());
+		CHECK_EQ(ar->get_header().format, format);
+
+		// Gothic writes day and month without leading zeroes, e.g. "9.1.2002 08:05:03"
+		static std::regex const date {R"([1-9]\d?\.[1-9]\d?\.\d{4} \d\d:\d\d:\d\d)"};
+		CHECK_MESSAGE(std::regex_match(ar->get_header().date, date), ar->get_header().date);
+	}
+
+	TEST_CASE("WriteArchive.write_header(ASCII)") {
+		check_header_date(zenkit::ArchiveFormat::ASCII);
+	}
+
+	TEST_CASE("WriteArchive.write_header(BINARY)") {
+		check_header_date(zenkit::ArchiveFormat::BINARY);
+	}
+
+	TEST_CASE("WriteArchive.write_header(BIN_SAFE)") {
+		check_header_date(zenkit::ArchiveFormat::BINSAFE);
 	}
 }
 
