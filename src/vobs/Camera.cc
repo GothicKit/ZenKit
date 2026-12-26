@@ -49,6 +49,10 @@ namespace zenkit {
 		            4 * 4 * sizeof(float));
 	}
 
+	uint16_t VCameraTrajectoryFrame::get_version_identifier(GameVersion game) const {
+		return game == GameVersion::GOTHIC_1 ? 34560 : 9218;
+	}
+
 	void VCutsceneCamera::parse(VCutsceneCamera& obj, ReadArchive& r, GameVersion version) {
 		obj.load(r, version);
 	}
@@ -129,6 +133,6 @@ namespace zenkit {
 	}
 
 	uint16_t VCutsceneCamera::get_version_identifier(GameVersion game) const {
-		return game == GameVersion::GOTHIC_1 ? 30720 : 33793;
+		return game == GameVersion::GOTHIC_1 ? 30720 : 12289;
 	}
 } // namespace zenkit

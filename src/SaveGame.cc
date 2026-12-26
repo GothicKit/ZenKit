@@ -79,6 +79,10 @@ namespace zenkit {
 		}
 	}
 
+	uint16_t CutsceneManager::get_version_identifier(GameVersion) const {
+		return 36865;
+	}
+
 	void SaveState::load(ReadArchive& r, GameVersion version) {
 		this->day = r.read_int();    // day
 		this->hour = r.read_int();   // hour

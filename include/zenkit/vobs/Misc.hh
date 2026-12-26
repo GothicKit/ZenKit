@@ -192,6 +192,8 @@ namespace zenkit {
 		/// \param w The archive to save to.
 		/// \param version The version of the game to save for.
 		ZKAPI void save(WriteArchive& w, GameVersion version) const override;
+
+		[[nodiscard]] ZKAPI uint16_t get_version_identifier(GameVersion game) const override;
 	};
 
 	/// \brief Transforms any incoming `OnTrigger` and `OnUntrigger` events before passing
@@ -461,6 +463,8 @@ namespace zenkit {
 
 			void load(ReadArchive& r, GameVersion version) override;
 			void save(WriteArchive& w, GameVersion version) const override;
+
+			[[nodiscard]] ZKAPI uint16_t get_version_identifier(GameVersion game) const override;
 		};
 
 		using talent ZKREM("renamed to Talent") = Talent;

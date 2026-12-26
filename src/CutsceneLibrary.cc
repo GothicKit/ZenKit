@@ -166,6 +166,10 @@ namespace zenkit {
 		w.write_string("scriptFuncOnStop", this->script_function_on_stop);
 	}
 
+	uint16_t CutsceneProps::get_version_identifier(GameVersion) const {
+		return 17408;
+	}
+
 	Cutscene::Cutscene() {
 		this->block = std::make_shared<CutsceneBlock>();
 	}
@@ -208,5 +212,9 @@ namespace zenkit {
 		w.write_object("alt_stage", this->alt_stage, version);
 		w.write_object("stage", this->stage, version);
 		w.write_bool("wasTriggered", this->was_triggered);
+	}
+
+	uint16_t CutsceneContext::get_version_identifier(GameVersion) const {
+		return 3073;
 	}
 } // namespace zenkit

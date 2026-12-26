@@ -104,6 +104,8 @@ namespace zenkit {
 
 	struct VisualMultiResolutionMesh final : Visual {
 		ZK_OBJECT(ObjectType::zCProgMeshProto);
+
+		[[nodiscard]] ZKAPI uint16_t get_version_identifier(GameVersion game) const override;
 	};
 
 	struct VisualParticleEffect final : Visual {
@@ -181,6 +183,8 @@ namespace zenkit {
 		/// \param w The archive to save to.
 		/// \param version The version of the game to save for.
 		ZKAPI void save(WriteArchive& w, GameVersion version) const override;
+
+		[[nodiscard]] ZKAPI uint16_t get_version_identifier(GameVersion game) const override;
 	};
 
 	struct RigidBody {
@@ -230,6 +234,8 @@ namespace zenkit {
 
 		ZKAPI void load(ReadArchive& r, GameVersion version) override;
 		ZKAPI void save(WriteArchive& w, GameVersion version) const override;
+
+		[[nodiscard]] ZKAPI uint16_t get_version_identifier(GameVersion game) const override;
 	};
 
 	struct AiMove final : Ai {
