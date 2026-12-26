@@ -142,7 +142,8 @@ format and structured as follows:
 
 #### `guildTable` {: .sp-misc}
 
-:   The attitude values for each in-game guild towards each other. Stored as a 42x42 matrix in the `raw` format.
+:   The attitude values for each in-game guild towards each other. Stored as a 42x42 (*Gothic I*) or 66x66
+    (*Gothic II*) matrix in the `raw` format.
 
 
 [^1]: "Inline" means, that these objects are not wrapped in an archive object. Rather, their contents are simply

@@ -37,6 +37,9 @@ TEST_SUITE("SaveGame") {
 		CHECK_EQ(save.state.hour, 8);
 		CHECK_EQ(save.state.minute, 6);
 
+		CHECK_EQ(save.state.guild_count, 42);
+		CHECK_EQ(save.state.guild_attitudes.size(), 42 * 42);
+
 		// Try to parse the world data.
 		auto wld = save.load_world();
 
@@ -88,6 +91,12 @@ TEST_SUITE("SaveGame") {
 		CHECK_EQ(save.state.day, 0);
 		CHECK_EQ(save.state.hour, 12);
 		CHECK_EQ(save.state.minute, 28);
+
+		CHECK_EQ(save.state.guild_count, 66);
+		CHECK_EQ(save.state.guild_attitudes.size(), 66 * 66);
+		CHECK_EQ(save.state.guild_attitudes[9 * 66 + 0], 0);
+		CHECK_EQ(save.state.guild_attitudes[9 * 66 + 9], 3);
+		CHECK_EQ(save.state.guild_attitudes[65 * 66 + 65], 3);
 
 		auto wld = save.load_world();
 

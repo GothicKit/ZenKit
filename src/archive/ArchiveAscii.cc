@@ -223,7 +223,7 @@ namespace zenkit {
 			throw ParserError {"ReadArchive.Ascii", "not enough raw bytes to read!"};
 		}
 
-		if (length > size) {
+		if (size != 0 && length > size) {
 			ZKLOGW("ReadArchive.Ascii", "Reading %zu bytes although %zu are actually available", size, length);
 		}
 
