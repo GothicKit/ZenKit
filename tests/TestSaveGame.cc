@@ -4,6 +4,20 @@
 #include <zenkit/SaveGame.hh>
 #include <zenkit/World.hh>
 
+#include <cmath>
+
+// Finds a VOB by its visual and position.x, searching children too. Trees, grass and ropes have no
+// VOB name and the same visual is placed many times, so visual and position are what identify one.
+// A tolerance of 1 unit absorbs float rounding; for the VOBs checked below x alone is unique.
+static std::shared_ptr<zenkit::VirtualObject>
+find_vob(std::vector<std::shared_ptr<zenkit::VirtualObject>> const& vobs, std::string_view visual, float x) {
+	for (auto& vob : vobs) {
+		if (vob->visual && vob->visual->name == visual && std::abs(vob->position.x - x) < 1) return vob;
+		if (auto child = find_vob(vob->children, visual, x)) return child;
+	}
+	return nullptr;
+}
+
 TEST_SUITE("SaveGame") {
 	TEST_CASE("SaveGame.load(GOTHIC1)") {
 		zenkit::SaveGame save {zenkit::GameVersion::GOTHIC_1};
@@ -76,7 +90,28 @@ TEST_SUITE("SaveGame") {
 		CHECK_EQ(save.state.minute, 28);
 
 		auto wld = save.load_world();
-		// TODO: Add more checks
+
+		// Packed VOBs as written by Gothic 2 (bit1: anim mode 8-9, bias 10-14, ambient 15)
+		auto tree = find_vob(wld->world_vobs, "NW_NATURE_TANNE_75P.3DS", 46839.53f);
+		REQUIRE(tree);
+		CHECK_EQ(tree->anim_mode, zenkit::AnimationType::WIND);
+		CHECK_EQ(tree->bias, 0);
+		CHECK_FALSE(tree->ambient);
+		auto grass = find_vob(wld->world_vobs, "NW_NATURE_GRASSGROUP_01.3DS", 25806.35f);
+		REQUIRE(grass);
+		CHECK_EQ(grass->anim_mode, zenkit::AnimationType::WIND_ALT);
+		CHECK_EQ(grass->bias, 0);
+		CHECK_FALSE(grass->ambient);
+		auto rope = find_vob(wld->world_vobs, "NW_HARBOUR_ROPE_01.3DS", -10093.40f);
+		REQUIRE(rope);
+		CHECK_EQ(rope->anim_mode, zenkit::AnimationType::NONE);
+		CHECK_EQ(rope->bias, 0);
+		CHECK(rope->ambient);
+		auto carpet = find_vob(wld->world_vobs, "NW_CITY_CARPET_01.3DS", 30082.00f);
+		REQUIRE(carpet);
+		CHECK_EQ(carpet->anim_mode, zenkit::AnimationType::NONE);
+		CHECK_EQ(carpet->bias, 1);
+		CHECK_FALSE(carpet->ambient);
 	}
 
 	TEST_CASE("SaveGame.load(GOTHIC2,BINARY)") {
