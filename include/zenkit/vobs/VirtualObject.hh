@@ -8,6 +8,7 @@
 #include "zenkit/Object.hh"
 
 #include <cstdint>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <string>
@@ -477,7 +478,9 @@ namespace zenkit {
 		std::shared_ptr<EventManager> event_manager = nullptr;
 
 		std::uint8_t sleep_mode = 0;
-		float next_on_timer = 0;
+
+		/// \brief The time of the next timer event of this VOb; `FLT_MAX` if no timer is pending, like in Gothic.
+		float next_on_timer = std::numeric_limits<float>::max();
 		std::optional<RigidBody> rigid_body {};
 
 		/// \brief The children of this VOb.
