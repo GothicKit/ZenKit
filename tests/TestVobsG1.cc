@@ -471,7 +471,28 @@ TEST_SUITE("vobs") {
 		CHECK(ar->read_object_end());
 	}
 
+	static std::shared_ptr<zenkit::VNpc> write_and_read_npc(zenkit::VNpc const& npc) {
+		std::vector<std::byte> data;
+		auto w = zenkit::Write::to(&data);
+		auto ar = zenkit::WriteArchive::to(w.get(), zenkit::ArchiveFormat::BINARY);
+		ar->write_object("%", &npc, zenkit::GameVersion::GOTHIC_1);
+		ar->write_header();
+
+		auto r = zenkit::Read::from(&data);
+		return zenkit::ReadArchive::from(r.get())->read_object<zenkit::VNpc>(zenkit::GameVersion::GOTHIC_1);
+	}
+
 	TEST_CASE("oCNpc(GOTHIC1)") {
-		// TODO: Stub
+		zenkit::VNpc npc {};
+
+		// Gothic 1 has one string per item category.
+		for (auto i = 0u; i < zenkit::VNpc::packed_count; ++i) {
+			npc.packed[i] = "ITEM_" + std::to_string(i) + ":1,ITFO_BEER:2";
+		}
+
+		auto read = write_and_read_npc(npc);
+		for (auto i = 0u; i < zenkit::VNpc::packed_count; ++i) {
+			CHECK_EQ(read->packed[i], npc.packed[i]);
+		}
 	}
 }

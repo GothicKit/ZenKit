@@ -5,8 +5,6 @@
 
 #include "../Internal.hh"
 
-#include <algorithm>
-
 namespace zenkit {
 	void VAnimate::parse(VAnimate& obj, ReadArchive& r, GameVersion version) {
 		obj.load(r, version);
@@ -367,15 +365,12 @@ namespace zenkit {
 				i = r.read_string(); // packed
 			}
 		} else {
-			auto pack = r.read_string(); // packed
-			auto it = pack.begin();
-			auto idx = 0;
+			// Gothic 2 stores the packed inventory of all categories as one string.
+			for (auto& i : this->packed) {
+				i.clear();
+			}
 
-			do {
-				auto next = std::find(it, pack.end(), ';');
-				this->packed[idx++].assign(it, next);
-				it = next;
-			} while (it != pack.end() && idx < 9);
+			this->packed[0] = r.read_string(); // packed
 		}
 
 		auto item_count = static_cast<size_t>(r.read_int()); // itemCount
@@ -533,11 +528,11 @@ namespace zenkit {
 			std::string pack;
 
 			for (auto const& i : this->packed) {
+				if (i.empty()) continue;
+				if (!pack.empty() && pack.back() != ',') pack += ',';
 				pack += i;
-				pack += ";";
 			}
 
-			pack.resize(pack.size() - 1);
 			w.write_string("packed", pack);
 		}
 

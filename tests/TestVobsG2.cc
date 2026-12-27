@@ -663,7 +663,37 @@ TEST_SUITE("vobs") {
 		// TODO: Stub
 	}
 
+	static std::shared_ptr<zenkit::VNpc> write_and_read_npc(zenkit::VNpc const& npc) {
+		std::vector<std::byte> data;
+		auto w = zenkit::Write::to(&data);
+		auto ar = zenkit::WriteArchive::to(w.get(), zenkit::ArchiveFormat::BINARY);
+		ar->write_object("%", &npc, zenkit::GameVersion::GOTHIC_2);
+		ar->write_header();
+
+		auto r = zenkit::Read::from(&data);
+		return zenkit::ReadArchive::from(r.get())->read_object<zenkit::VNpc>(zenkit::GameVersion::GOTHIC_2);
+	}
+
 	TEST_CASE("oCNpc(GOTHIC2)") {
-		// TODO: Stub
+		zenkit::VNpc npc {};
+
+		// Gothic 2 has one string for the whole inventory.
+		npc.packed[0] = "ITFO_STEW:1,ITPL_HEALTH_HERB_02:1,ITMI_GOLD:43";
+		auto single = write_and_read_npc(npc);
+		CHECK_EQ(single->packed[0], "ITFO_STEW:1,ITPL_HEALTH_HERB_02:1,ITMI_GOLD:43");
+		for (auto i = 1u; i < zenkit::VNpc::packed_count; ++i) {
+			CHECK_EQ(single->packed[i], "");
+		}
+
+		// Items in several strings are joined into one.
+		npc.packed[0] = "";
+		npc.packed[1] = "ITMW_1H_VLK_AXE:1,";
+		npc.packed[4] = "ITFO_STEW:1,ITFO_BEER:3";
+		npc.packed[8] = "ITMI_GOLD:43";
+		auto joined = write_and_read_npc(npc);
+		CHECK_EQ(joined->packed[0], "ITMW_1H_VLK_AXE:1,ITFO_STEW:1,ITFO_BEER:3,ITMI_GOLD:43");
+		for (auto i = 1u; i < zenkit::VNpc::packed_count; ++i) {
+			CHECK_EQ(joined->packed[i], "");
+		}
 	}
 }
