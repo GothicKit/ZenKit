@@ -8,7 +8,6 @@
 #include "Internal.hh"
 
 #include <algorithm>
-#include <cmath>
 #include <set>
 
 namespace zenkit {
@@ -169,29 +168,10 @@ namespace zenkit {
 		}
 		// }
 
-		// A two-dimensional array of guild attitudes (42x42 in Gothic 1, 66x66 in Gothic 2). Gothic 2 saves written by
-		// older ZenKit versions contain a 42x42 table, so the stored size is used where the archive knows it. Binary
-		// archives don't store it, there the size of the game version is used.
 		this->reset_guild_attitudes(version);
-		auto binary = r.get_header().format == ArchiveFormat::BINARY;
-		auto raw = r.read_raw(binary ? this->guild_attitudes.size() : 0); // guildTable
-
-		raw->seek(0, Whence::END);
-		auto stored = static_cast<std::uint32_t>(std::sqrt(raw->tell()));
-		raw->seek(0, Whence::BEG);
-
-		// Guilds missing from a smaller table are neutral (ATT_NEUTRAL) towards each other
-		if (stored < this->guild_count) {
-			std::fill(this->guild_attitudes.begin(), this->guild_attitudes.end(), 2);
-		}
-
-		for (auto row = 0u; row < stored; ++row) {
-			for (auto col = 0u; col < stored; ++col) {
-				auto value = raw->read_ubyte();
-				if (row < this->guild_count && col < this->guild_count) {
-					this->guild_attitudes[row * this->guild_count + col] = value;
-				}
-			}
+		auto raw = r.read_raw(this->guild_attitudes.size()); // guildTable
+		for (auto& attitude : this->guild_attitudes) {
+			attitude = raw->read_ubyte();
 		}
 	}
 
@@ -261,8 +241,6 @@ namespace zenkit {
 		}
 		// }
 
-		// A two-dimensional array of guild attitudes (42x42 in Gothic 1, 66x66 in Gothic 2). The table is
-		// always written in the size of the game version; values missing from a smaller table are zero.
 		auto count = get_guild_count(version);
 		std::vector<std::byte> guild_table(count * count);
 
