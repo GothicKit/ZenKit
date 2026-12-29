@@ -7,7 +7,9 @@
 #include "zenkit/vobs/VirtualObject.hh"
 
 #include <cstdint>
+#include <memory>
 #include <string>
+#include <vector>
 
 namespace zenkit {
 	class ReadArchive;
@@ -212,14 +214,11 @@ namespace zenkit {
 		/// \see https://zk.gothickit.dev/engine/objects/oCMobContainer/#pickLockStr
 		std::string pick_string;
 
-		/// \brief The items found inside the container as a comma-separated list.
+		/// \brief The items initially found inside the container.
 		///
-		/// Each element of the list starts with the name of the item script instance and is optionally followed by
-		/// a colon and a number, indicating the number of that item to be found inside.
-		/// Example: `ItMi_Gold:75, ItFo_Fish:2, ItMi_Quartz`.
-		///
+		/// \note In save-games the current items are in #s_items, while this list still contains the initial ones.
 		/// \see https://zk.gothickit.dev/engine/objects/oCMobContainer/#contents
-		std::string contents;
+		std::vector<PackedItem> contents;
 
 		// Save-game only variables
 		std::vector<std::shared_ptr<VItem>> s_items;

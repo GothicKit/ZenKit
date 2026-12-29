@@ -5,7 +5,64 @@
 
 #include "../Internal.hh"
 
+#include <charconv>
+#include <limits>
+
 namespace zenkit {
+	static std::string_view trim(std::string_view text) {
+		auto begin = text.find_first_not_of(" \t\r\n");
+		if (begin == std::string_view::npos) return {};
+		return text.substr(begin, text.find_last_not_of(" \t\r\n") - begin + 1);
+	}
+
+	static std::int32_t parse_amount(std::string_view text) {
+		text = trim(text);
+
+		std::int32_t amount = 1;
+		auto result = std::from_chars(text.data(), text.data() + text.size(), amount);
+		if (result.ec == std::errc::result_out_of_range && text.front() != '-') {
+			return std::numeric_limits<std::int32_t>::max();
+		}
+
+		return result.ec == std::errc {} && amount > 0 ? amount : 1;
+	}
+
+	std::vector<PackedItem> PackedItem::parse(std::string_view text, bool stop_at_empty) {
+		std::vector<PackedItem> items;
+
+		while (!text.empty()) {
+			auto end = text.find(',');
+			auto entry = trim(text.substr(0, end));
+			text = end == std::string_view::npos ? std::string_view {} : text.substr(end + 1);
+
+			if (entry.empty()) {
+				if (stop_at_empty) break;
+				continue;
+			}
+
+			auto colon = entry.find(':');
+			auto instance = trim(entry.substr(0, colon));
+			if (instance.empty()) continue;
+
+			auto amount = colon == std::string_view::npos ? 1 : parse_amount(entry.substr(colon + 1));
+			items.push_back({std::string {instance}, amount});
+		}
+
+		return items;
+	}
+
+	std::string PackedItem::build(std::vector<PackedItem> const& items) {
+		std::string text;
+
+		for (auto const& item : items) {
+			if (item.instance.empty()) continue;
+			if (!text.empty()) text += ',';
+			text += item.instance + ":" + std::to_string(item.amount);
+		}
+
+		return text;
+	}
+
 	void VAnimate::parse(VAnimate& obj, ReadArchive& r, GameVersion version) {
 		obj.load(r, version);
 	}
@@ -362,15 +419,14 @@ namespace zenkit {
 
 		if (version == GameVersion::GOTHIC_1) {
 			for (auto& i : this->packed) {
-				i = r.read_string(); // packed
+				i = PackedItem::parse(r.read_string()); // packed
 			}
 		} else {
-			// Gothic 2 stores the packed inventory of all categories as one string.
 			for (auto& i : this->packed) {
 				i.clear();
 			}
 
-			this->packed[0] = r.read_string(); // packed
+			this->packed[0] = PackedItem::parse(r.read_string()); // packed
 		}
 
 		auto item_count = static_cast<size_t>(r.read_int()); // itemCount
@@ -522,18 +578,15 @@ namespace zenkit {
 
 		if (version == GameVersion::GOTHIC_1) {
 			for (auto const& i : this->packed) {
-				w.write_string("packed", i);
+				w.write_string("packed", PackedItem::build(i));
 			}
 		} else {
-			std::string pack;
-
+			std::vector<PackedItem> all;
 			for (auto const& i : this->packed) {
-				if (i.empty()) continue;
-				if (!pack.empty() && pack.back() != ',') pack += ',';
-				pack += i;
+				all.insert(all.end(), i.begin(), i.end());
 			}
 
-			w.write_string("packed", pack);
+			w.write_string("packed", PackedItem::build(all));
 		}
 
 		w.write_int("itemCount", this->items.size());
