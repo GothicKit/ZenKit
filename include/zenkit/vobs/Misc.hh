@@ -543,6 +543,10 @@ namespace zenkit {
 		int name_nr;
 		bool move_lock;
 
+		/// \brief The packed inventory as comma-separated `INSTANCE:AMOUNT` items.
+		///
+		/// <p>Gothic 1 stores one string per item category. Gothic 2 only has a single string for all categories, which
+		/// is always loaded into `packed[0]`. When saving for Gothic 2, all strings are joined into one.</p>
 		std::string packed[packed_count];
 		std::vector<std::unique_ptr<News>> news;
 		std::vector<std::shared_ptr<VItem>> items;
