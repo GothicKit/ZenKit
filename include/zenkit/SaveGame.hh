@@ -121,7 +121,15 @@ namespace zenkit {
 		std::vector<SaveInfoState> infos;
 		std::vector<SaveSymbolState> symbols;
 		std::vector<SaveLogTopic> log;
-		std::uint8_t guild_attitudes[42][42];
+
+		/// \brief The number of guilds in the attitude table (42 in Gothic 1, 66 in Gothic 2).
+		std::uint32_t guild_count = 0;
+
+		/// \brief The guild attitude table, `guild_count` x `guild_count` values in row-major order.
+		std::vector<std::uint8_t> guild_attitudes;
+
+		/// \brief Sets `guild_count` for the given game version and resizes the table, zero-filled.
+		ZKAPI void reset_guild_attitudes(GameVersion version);
 
 		ZKINT void load(ReadArchive& r, GameVersion version);
 		ZKINT void save(WriteArchive& w, GameVersion version) const;
