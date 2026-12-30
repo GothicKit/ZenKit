@@ -314,7 +314,7 @@ TEST_SUITE("vobs") {
 		CHECK_FALSE(vob.locked);
 		CHECK_EQ(vob.key, "");
 		CHECK_EQ(vob.pick_string, "");
-		CHECK_EQ(vob.contents, "ItMi_Gold:35");
+		CHECK_EQ(vob.contents, std::vector<zenkit::PackedItem> {{"ItMi_Gold", 35}});
 
 		CHECK(ar->read_object_end());
 	}
@@ -674,26 +674,59 @@ TEST_SUITE("vobs") {
 		return zenkit::ReadArchive::from(r.get())->read_object<zenkit::VNpc>(zenkit::GameVersion::GOTHIC_2);
 	}
 
+	using PackedItems = std::vector<zenkit::PackedItem>;
+
+	TEST_CASE("PackedItem.parse") {
+		auto parse = [](char const* text) { return zenkit::PackedItem::parse(text, true); };
+
+		CHECK(parse("").empty());
+		CHECK(parse(" ").empty());
+		CHECK_EQ(parse(" ITMI_Gold:50"), PackedItems {{"ITMI_Gold", 50}});
+		CHECK_EQ(parse("ItMw_1H_VLK_Dagger,ItPo_Mana_01"),
+		         PackedItems {{"ItMw_1H_VLK_Dagger", 1}, {"ItPo_Mana_01", 1}});
+		CHECK_EQ(parse("ItMi_Gold:20, ItMi_Nugget:2"), PackedItems {{"ItMi_Gold", 20}, {"ItMi_Nugget", 2}});
+
+		// Broken contents of containers in the original worlds
+		CHECK_EQ(parse("ItRw_Arrow:11;ItRw_Bolt:23"), PackedItems {{"ItRw_Arrow", 11}});
+		CHECK_EQ(parse("ItFo_Potion_Health_01:10.ItFo_Potion_Health_02:6,ItFo_Potion_Health_03:3"),
+		         PackedItems {{"ItFo_Potion_Health_01", 10}, {"ItFo_Potion_Health_03", 3}});
+		CHECK_EQ(parse("ITAMARROW:45,ITMINUGGET:521,,ITFO_POTION_MANA_03"),
+		         PackedItems {{"ITAMARROW", 45}, {"ITMINUGGET", 521}});
+
+		// Packed inventory as written by Gothic 1
+		CHECK_EQ(zenkit::PackedItem::parse("ITFOBEER:1,,ITFOAPPLE:1,"),
+		         PackedItems {{"ITFOBEER", 1}, {"ITFOAPPLE", 1}});
+
+		CHECK_EQ(parse("A:abc,B:0,C:-3,D:,E:99999999999,:5,F"),
+		         PackedItems {{"A", 1}, {"B", 1}, {"C", 1}, {"D", 1}, {"E", 2147483647}, {"F", 1}});
+	}
+
+	TEST_CASE("PackedItem.build") {
+		CHECK_EQ(zenkit::PackedItem::build({}), "");
+		CHECK_EQ(zenkit::PackedItem::build({{"ItMi_Gold", 35}, {"ItFo_Apple"}}), "ItMi_Gold:35,ItFo_Apple:1");
+	}
+
 	TEST_CASE("oCNpc(GOTHIC2)") {
 		zenkit::VNpc npc {};
 
-		// Gothic 2 has one string for the whole inventory.
-		npc.packed[0] = "ITFO_STEW:1,ITPL_HEALTH_HERB_02:1,ITMI_GOLD:43";
+		// Gothic 2 has one list for the whole inventory.
+		npc.packed[0] = {{"ITFO_STEW", 1}, {"ITPL_HEALTH_HERB_02", 1}, {"ITMI_GOLD", 43}};
 		auto single = write_and_read_npc(npc);
-		CHECK_EQ(single->packed[0], "ITFO_STEW:1,ITPL_HEALTH_HERB_02:1,ITMI_GOLD:43");
+		CHECK_EQ(single->packed[0], npc.packed[0]);
 		for (auto i = 1u; i < zenkit::VNpc::packed_count; ++i) {
-			CHECK_EQ(single->packed[i], "");
+			CHECK(single->packed[i].empty());
 		}
 
-		// Items in several strings are joined into one.
-		npc.packed[0] = "";
-		npc.packed[1] = "ITMW_1H_VLK_AXE:1,";
-		npc.packed[4] = "ITFO_STEW:1,ITFO_BEER:3";
-		npc.packed[8] = "ITMI_GOLD:43";
+		// Items in several lists are joined into one.
+		npc.packed[0].clear();
+		npc.packed[1] = {{"ITMW_1H_VLK_AXE", 1}};
+		npc.packed[4] = {{"ITFO_STEW", 1}, {"ITFO_BEER", 3}};
+		npc.packed[8] = {{"ITMI_GOLD", 43}};
 		auto joined = write_and_read_npc(npc);
-		CHECK_EQ(joined->packed[0], "ITMW_1H_VLK_AXE:1,ITFO_STEW:1,ITFO_BEER:3,ITMI_GOLD:43");
+		CHECK_EQ(zenkit::PackedItem::build(joined->packed[0]),
+		         "ITMW_1H_VLK_AXE:1,ITFO_STEW:1,ITFO_BEER:3,ITMI_GOLD:43");
 		for (auto i = 1u; i < zenkit::VNpc::packed_count; ++i) {
-			CHECK_EQ(joined->packed[i], "");
+			CHECK(joined->packed[i].empty());
 		}
 	}
 }

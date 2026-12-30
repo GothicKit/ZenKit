@@ -99,7 +99,7 @@ An object which contains items.
 
 #### `contains` {: .sp-string}
 
-:   The items found inside the container as a comma-separated list. Each element of the list starts with the name of theitem script instance and is optionally followed by a colon and a number, indicating the number of that item to be foundinside.<br />Example: `ItMi_Gold:75, ItFo_Fish:2, ItMi_Quartz`
+:   The items found inside the container as a comma-separated list. Each element of the list starts with the name of theitem script instance and is optionally followed by a colon and a number, indicating the number of that item to be foundinside.<br />Example: `ItMi_Gold:75, ItFo_Fish:2, ItMi_Quartz`<br />Anything between the number and the next comma is ignored and an empty element (`,,`) ends the list. In save-games, this property is left unchanged and the current items are stored as objects instead.
 
 #### `NumOfEntries` {: .sp-int}
 

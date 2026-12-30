@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace zenkit {
@@ -440,6 +441,25 @@ namespace zenkit {
 		[[nodiscard]] ZKAPI uint16_t get_version_identifier(GameVersion game) const override;
 	};
 
+	/// \brief An item in the text form used for packed NPC inventories and the contents of containers.
+	struct PackedItem {
+		std::string instance;
+		std::int32_t amount = 1;
+
+		bool operator==(PackedItem const&) const = default;
+
+		/// \brief Parse a comma-separated list of `INSTANCE[:AMOUNT]` items.
+		///
+		/// Anything following the amount is ignored. A missing or invalid amount is read as 1.
+		/// \param text The text to parse.
+		/// \param stop_at_empty Set to `true` to ignore everything after an empty entry (`A:1,,B:1`) like the original
+		///                      engine does for containers, or to `false` to skip just the empty entry.
+		[[nodiscard]] ZKAPI static std::vector<PackedItem> parse(std::string_view text, bool stop_at_empty = false);
+
+		/// \brief Build the text form of the given items.
+		[[nodiscard]] ZKAPI static std::string build(std::vector<PackedItem> const& items);
+	};
+
 	struct VNpc : VirtualObject {
 		ZK_OBJECT(ObjectType::oCNpc);
 
@@ -543,11 +563,11 @@ namespace zenkit {
 		int name_nr;
 		bool move_lock;
 
-		/// \brief The packed inventory as comma-separated `INSTANCE:AMOUNT` items.
+		/// \brief The packed inventory.
 		///
-		/// <p>Gothic 1 stores one string per item category. Gothic 2 only has a single string for all categories, which
-		/// is always loaded into `packed[0]`. When saving for Gothic 2, all strings are joined into one.</p>
-		std::string packed[packed_count];
+		/// <p>Gothic 1 stores one list per item category. Gothic 2 only has a single list for all categories, which
+		/// is always loaded into `packed[0]`. When saving for Gothic 2, all lists are joined into one.</p>
+		std::vector<PackedItem> packed[packed_count];
 		std::vector<std::unique_ptr<News>> news;
 		std::vector<std::shared_ptr<VItem>> items;
 		std::vector<std::unique_ptr<Slot>> slots;

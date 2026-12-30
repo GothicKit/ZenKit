@@ -76,10 +76,10 @@ namespace zenkit {
 
 	void VContainer::load(ReadArchive& r, GameVersion version) {
 		VInteractiveObject::load(r, version);
-		this->locked = r.read_bool();        // locked
-		this->key = r.read_string();         // keyInstance
-		this->pick_string = r.read_string(); // pickLockStr
-		this->contents = r.read_string();    // contains
+		this->locked = r.read_bool();                              // locked
+		this->key = r.read_string();                               // keyInstance
+		this->pick_string = r.read_string();                       // pickLockStr
+		this->contents = PackedItem::parse(r.read_string(), true); // contains
 
 		if (r.is_save_game()) {
 			// In save-games, containers contain extra variables
@@ -97,7 +97,7 @@ namespace zenkit {
 		w.write_bool("locked", locked); // Quirk: `true` saved as 0xff and `false` as `0`
 		w.write_string("keyInstance", key);
 		w.write_string("pickLockStr", pick_string);
-		w.write_string("contains", contents);
+		w.write_string("contains", PackedItem::build(contents));
 
 		if (w.is_save_game()) {
 			// In save-games, containers contain extra variables

@@ -230,7 +230,7 @@ TEST_SUITE("vobs") {
 		CHECK_FALSE(vob.locked);
 		CHECK_EQ(vob.key, "");
 		CHECK_EQ(vob.pick_string, "");
-		CHECK_EQ(vob.contents, "");
+		CHECK(vob.contents.empty());
 
 		CHECK(ar->read_object_end());
 	}
@@ -485,9 +485,9 @@ TEST_SUITE("vobs") {
 	TEST_CASE("oCNpc(GOTHIC1)") {
 		zenkit::VNpc npc {};
 
-		// Gothic 1 has one string per item category.
+		// Gothic 1 has one list per item category.
 		for (auto i = 0u; i < zenkit::VNpc::packed_count; ++i) {
-			npc.packed[i] = "ITEM_" + std::to_string(i) + ":1,ITFO_BEER:2";
+			npc.packed[i] = {{"ITEM_" + std::to_string(i), 1}, {"ITFO_BEER", 2}};
 		}
 
 		auto read = write_and_read_npc(npc);
