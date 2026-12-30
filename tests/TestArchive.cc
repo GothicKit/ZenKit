@@ -128,6 +128,22 @@ TEST_SUITE("ReadArchive") {
 		CHECK_EQ(reader->read_float(), 0.0f);
 	}
 
+	TEST_CASE("ReadArchive.from(BINARY) with data starting with a line feed") {
+		std::vector<std::byte> data;
+		{
+			auto w = zenkit::Write::to(&data);
+			auto ar = zenkit::WriteArchive::to(w.get(), zenkit::ArchiveFormat::BINARY);
+			ar->write_int("", 0x0D0A);
+			ar->write_string("", "NW_WATER");
+			ar->write_header();
+		}
+
+		auto r = zenkit::Read::from(&data);
+		auto ar = zenkit::ReadArchive::from(r.get());
+		CHECK_EQ(ar->read_int(), 0x0D0A);
+		CHECK_EQ(ar->read_string(), "NW_WATER");
+	}
+
 	TEST_CASE("ReadArchive.open(BIN_SAFE)" * doctest::skip()) {
 		// FIXME: Stub
 	}
