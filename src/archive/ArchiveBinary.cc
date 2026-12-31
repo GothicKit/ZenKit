@@ -23,8 +23,13 @@ namespace zenkit {
 			}
 		}
 
-		if (read->read_line_then_ignore("\n") != "END") {
+		if (read->read_line(false) != "END") {
 			throw ParserError {"ReadArchiveBinary", "second END missing"};
+		}
+
+		// Skip exactly one empty line: the binary data after it may itself start with a line feed.
+		if (read->read_char() != '\n') {
+			read->seek(-1, Whence::CUR);
 		}
 	}
 
